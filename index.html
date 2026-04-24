@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Smart Campus Management System | Prolog Logic Integrated</title>
+    <!-- Tau Prolog - Prolog interpreter in JavaScript -->
+    <script src="https://cdn.jsdelivr.net/npm/tau-prolog@0.3.2/dist/prolog.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f9 0%, #d9e0ec 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2), 0 1px 2px rgba(0, 0, 0, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .app-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 2rem;
+            padding: 1rem 2rem;
+            background: rgba(15, 35, 70, 0.9);
+            backdrop-filter: blur(8px);
+            border-radius: 2rem;
+            color: white;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .logo h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            letter-spacing: -0.3px;
+            background: linear-gradient(135deg, #FFF, #B9E0FF);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+        }
+
+        .logo p {
+            font-size: 0.75rem;
+            opacity: 0.8;
+        }
+
+        .logout-btn {
+            background: rgba(255,255,240,0.15);
+            border: none;
+            padding: 0.6rem 1.4rem;
+            border-radius: 2rem;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover {
+            background: #ff4d4d;
+            transform: scale(0.97);
+        }
+
+        .login-panel, .admin-panel, .student-panel {
+            display: none;
+        }
+
+        .active-panel {
+            display: block;
+        }
+
+        .login-box {
+            max-width: 480px;
+            margin: 2rem auto;
+            padding: 2rem 2rem 2.5rem;
+            text-align: center;
+        }
+
+        .input-group {
+            margin: 1.2rem 0;
+            text-align: left;
+        }
+
+        label {
+            font-weight: 600;
+            color: #1e2a3e;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+
+        input, select, button {
+            width: 100%;
+            padding: 0.85rem 1rem;
+            border-radius: 1.2rem;
+            border: 1px solid #cbd5e1;
+            font-size: 1rem;
+            background: white;
+            transition: 0.2s;
+        }
+
+        button {
+            background: #1e3a8a;
+            color: white;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+            margin-top: 0.5rem;
+        }
+
+        button:hover {
+            background: #0f2b6d;
+            transform: translateY(-2px);
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.8rem;
+            margin-top: 2rem;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .info-card h3 {
+            font-size: 1.4rem;
+            border-left: 5px solid #1e3a8a;
+            padding-left: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        /* FIXED TABLE STYLES - Proper alignment */
+        .student-table-wrapper {
+            overflow-x: auto;
+            max-height: 350px;
+            overflow-y: auto;
+            border-radius: 1rem;
+        }
+        
+        .student-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+        }
+
+        .student-table th, 
+        .student-table td {
+            padding: 0.75rem 0.5rem;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            vertical-align: middle;
+        }
+
+        .student-table th {
+            background: #f1f5f9;
+            color: #0f3b5c;
+            font-weight: 700;
+            position: sticky;
+            top: 0;
+            white-space: nowrap;
+        }
+
+        .student-table td {
+            white-space: nowrap;
+        }
+
+        .eligible-badge {
+            background: #10b981;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+        
+        .not-eligible-badge {
+            background: #ef4444;
+            color: white;
+            padding: 0.2rem 0.6rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            display: inline-block;
+        }
+        
+        .percent-text {
+            font-size: 0.7rem;
+            color: #64748b;
+            margin-left: 0.3rem;
+        }
+
+        button.small {
+            width: auto;
+            padding: 0.4rem 1rem;
+            font-size: 0.8rem;
+            margin-top: 0;
+        }
+
+        .flex-btns {
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .hall-ticket {
+            background: #fef9e3;
+            padding: 1rem;
+            border-radius: 1rem;
+            border: 1px dashed #f59e0b;
+        }
+
+        .eligible {
+            background: #d1fae5;
+            border-left: 5px solid #10b981;
+        }
+
+        .not-eligible {
+            background: #fee2e2;
+            border-left: 5px solid #ef4444;
+        }
+
+        .prolog-badge {
+            background: #2c3e66;
+            color: #ffd966;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-family: monospace;
+        }
+
+        .delete-btn {
+            background: none;
+            border: none;
+            font-size: 1.2rem;
+            cursor: pointer;
+            padding: 0.2rem 0.5rem;
+            margin: 0;
+            color: #dc2626;
+            transition: 0.2s;
+            width: auto;
+        }
+        .delete-btn:hover {
+            transform: scale(1.1);
+            background: none;
+            color: #b91c1c;
+        }
+
+        .confirm-toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #1f2937;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            z-index: 1000;
+            animation: fadeOut 2s ease forwards;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; visibility: hidden; }
+        }
+
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            font-size: 0.8rem;
+            color: #2c3e66;
+        }
+
+        @media (max-width: 700px) {
+            body { padding: 1rem; }
+            .app-header { flex-direction: column; gap: 0.8rem; text-align: center; }
+            .student-table th, .student-table td { padding: 0.5rem 0.3rem; font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="app-header">
+        <div class="logo">
+            <h1>🏛️ Smart Campus Management System</h1>
+            <p>Prolog Logic • Attendance • Fees • Library • Exam Hall Ticket</p>
+        </div>
+        <div>
+            <span class="prolog-badge" style="margin-right:12px;">🐘 Prolog Inference Engine</span>
+            <span id="userRoleBadge" style="background:#2c3e66; padding:6px 14px; border-radius:40px; margin-right:12px; font-size:0.8rem;">🔐 Not logged in</span>
+            <button class="logout-btn" id="globalLogoutBtn">🚪 Logout</button>
+        </div>
+    </div>
+
+    <!-- LOGIN PANEL -->
+    <div id="loginPanel" class="login-panel active-panel">
+        <div class="login-box glass-card">
+            <h2 style="margin-bottom: 1rem;">🔐 Campus Access</h2>
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; justify-content: center;">
+                <button id="adminLoginTab" style="width: auto; background:#1e3a8a;">Admin</button>
+                <button id="studentLoginTab" style="width: auto; background:#4b5563;">Student</button>
+            </div>
+            <div id="adminLoginForm">
+                <div class="input-group"><label>👤 Admin Username</label><input type="text" id="adminUser" value="admin"></div>
+                <div class="input-group"><label>🔒 Password</label><input type="password" id="adminPass" value="admin123"></div>
+                <button id="adminLoginBtn">Login as Admin</button>
+            </div>
+            <div id="studentLoginForm" style="display: none;">
+                <div class="input-group"><label>👨‍🎓 Student Name</label><input type="text" id="studentNameLogin" placeholder="e.g., ABC"></div>
+                <div class="input-group"><label>🎓 Roll Number</label><input type="text" id="studentRollLogin" placeholder="Roll Number"></div>
+                <button id="studentLoginBtn">Login as Student</button>
+            </div>
+            <div class="info-card" style="margin-top: 1rem; background:#eef2ff;">
+                <small>📌 Demo: Admin (admin/admin123) | Students: sanvi/101 , dhruv/102</small><br>
+                <small>🧠 <strong>Prolog Logic:</strong> <code>eligible_for_exam(Roll) :- overall_attendance_percentage(Roll, P), P >= 75.</code></small>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="adminPanel" class="admin-panel">
+        <div class="glass-card" style="padding: 1.5rem;">
+            <h2>🛠️ Admin Dashboard <span class="prolog-badge">Prolog Facts Auto-Synced</span></h2>
+            <div class="dashboard-grid">
+                <div class="info-card"><h3>➕ Add New Student</h3>
+                    <div class="input-group"><input type="text" id="newName" placeholder="Full Name"></div>
+                    <div class="input-group"><input type="text" id="newRoll" placeholder="Roll Number"></div>
+                    <div class="input-group"><input type="text" id="newCourse" placeholder="Course"></div>
+                    <div class="input-group"><input type="text" id="newYear" placeholder="Year"></div>
+                    <button id="addStudentBtn">➕ Register Student</button>
+                </div>
+                <div class="info-card"><h3>📋 Mark Attendance</h3>
+                    <div class="input-group"><label>Select Student</label><select id="attStudentSelect"></select></div>
+                    <div class="input-group"><label>Subject</label><select id="subjectSelect"><option>Mathematics</option><option>Physics</option><option>Chemistry</option><option>DBMS</option><option>Java</option><option>Python</option><option>Data Structures</option><option>IAI</option></select></div>
+                    <div class="flex-btns"><button id="markPresentBtn" class="small" style="background:#10b981;">✅ Present</button><button id="markAbsentBtn" class="small" style="background:#ef4444;">❌ Absent</button></div>
+                    <p style="margin-top:12px; font-size:0.8rem;">✔️ Updates Prolog facts dynamically.</p>
+                </div>
+                <div class="info-card">
+                    <h3>👥 Registered Students 🗑️</h3>
+                    <div class="student-table-wrapper" id="studentListTable"></div>
+                </div>
+            </div>
+            <div class="dashboard-grid" style="margin-top:1rem">
+                <div class="info-card"><h3>💰 Fee Management</h3><select id="feeStudentSelect"></select><div class="flex-btns"><button id="payFeeBtn" class="small">✅ Pay Fees</button><button id="resetFeeBtn" class="small">🔄 Reset</button></div><p id="feeStatusMsg"></p></div>
+                <div class="info-card"><h3>📚 Library</h3><select id="libStudentSelect"></select><div class="flex-btns"><button id="issueBookBtn" class="small">📖 Issue</button><button id="returnBookBtn" class="small">↩️ Return</button></div><p id="libStatusMsg"></p></div>
+                <div class="info-card"><h3>📄 Hall Ticket (Prolog Eligible)</h3><select id="hallTicketStudentSelect"></select><button id="previewHallTicketBtn" class="small">🎫 Generate</button><div id="hallTicketPreview" class="hall-ticket" style="margin-top:12px;"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- STUDENT PANEL -->
+    <div id="studentPanel" class="student-panel">
+        <div class="glass-card" style="padding: 1.5rem;">
+            <h2>👨‍🎓 Student Dashboard | <span id="studentNameDisplay"></span> (Roll: <span id="studentRollDisplay"></span>)</h2>
+            <div class="dashboard-grid">
+                <div class="info-card"><h3>📊 Attendance</h3><div id="studentAttendanceTable"></div></div>
+                <div class="info-card"><h3>💰 Fee Status</h3><p id="studentFeeStatus"></p><button id="studentPayFeeBtn" class="small">💵 Pay</button></div>
+                <div class="info-card"><h3>📚 Library</h3><p id="studentLibraryInfo"></p><button id="studentReturnBookBtn" class="small">↩️ Return</button></div>
+                <div class="info-card"><h3>🎫 Hall Ticket & Prolog Eligibility</h3><button id="studentHallTicketBtn" class="small">Generate with Prolog</button><div id="studentHallTicketDiv" class="hall-ticket" style="margin-top:12px;"></div></div>
+            </div>
+        </div>
+    </div>
+    <footer>© Smart Campus | Prolog Inference Engine (Tau Prolog) | Eligibility determined via logical rules | 75%+ = ELIGIBLE</footer>
+</div>
+
+<script>
+    // ---------- GLOBAL PROLOG ENGINE ----------
+    
+    // Build Prolog knowledge base from students data
+    function buildPrologKnowledgeBase() {
+        let facts = [];
+        students.forEach(s => {
+            facts.push(`student_fact('${s.name.replace(/'/g, "\\'")}', '${s.roll}', '${s.course}', ${s.year}).`);
+            for(let [sub, data] of Object.entries(s.attendance)) {
+                facts.push(`attendance_fact('${s.roll}', '${sub}', ${data.attended}, ${data.total}).`);
+            }
+            facts.push(`fee_paid_fact('${s.roll}', ${s.feesPaid}).`);
+        });
+        
+        const rules = `
+            sum_list([], 0).
+            sum_list([H|T], Sum) :- sum_list(T, Rest), Sum is H + Rest.
+            
+            get_attended_list(Roll, AttList) :-
+                findall(Attended, attendance_fact(Roll, _, Attended, _), AttList).
+            
+            get_total_list(Roll, TotList) :-
+                findall(Total, attendance_fact(Roll, _, _, Total), TotList).
+            
+            overall_attendance_percentage(Roll, Percent) :-
+                get_attended_list(Roll, AttList),
+                get_total_list(Roll, TotList),
+                sum_list(AttList, TotalAttended),
+                sum_list(TotList, TotalClasses),
+                TotalClasses > 0,
+                Percent is (TotalAttended * 100) / TotalClasses.
+            
+            eligible_for_exam(Roll) :-
+                overall_attendance_percentage(Roll, Percent),
+                Percent >= 75.
+            
+            eligibility_status(Roll, Status, Percent) :-
+                overall_attendance_percentage(Roll, Percent),
+                (Percent >= 75 -> Status = 'ELIGIBLE' ; Status = 'NOT_ELIGIBLE').
+        `;
+        
+        return facts.join('\n') + '\n' + rules;
+    }
+    
+    function queryPrologEligibilitySync(roll) {
+        try {
+            const kb = buildPrologKnowledgeBase();
+            const session = pl.create();
+            session.consult(kb);
+            
+            let eligible = false;
+            let percentage = 0;
+            
+            session.query(`eligible_for_exam('${roll}').`);
+            let answer = session.answer();
+            if (answer && pl.type.is_substitution(answer)) {
+                eligible = true;
+            }
+            
+            const percentSession = pl.create();
+            percentSession.consult(kb);
+            percentSession.query(`overall_attendance_percentage('${roll}', P).`);
+            let percentAnswer = percentSession.answer();
+            if (percentAnswer && pl.type.is_substitution(percentAnswer)) {
+                let pVal = percentAnswer.P;
+                if (typeof pVal === 'number') percentage = pVal;
+                else if (pVal && typeof pVal === 'object' && pVal.value !== undefined) percentage = parseFloat(pVal.value);
+            }
+            
+            return { eligible, percentage: percentage || 0 };
+        } catch(e) {
+            console.warn("Prolog query error:", e);
+            let student = findStudentByRoll(roll);
+            if(student) {
+                let totalAttended = 0, totalClasses = 0;
+                for(let sub of Object.keys(student.attendance || {})) {
+                    totalAttended += student.attendance[sub].attended;
+                    totalClasses += student.attendance[sub].total;
+                }
+                let percent = totalClasses === 0 ? 100 : (totalAttended / totalClasses) * 100;
+                return { eligible: percent >= 75, percentage: percent };
+            }
+            return { eligible: false, percentage: 0 };
+        }
+    }
+    
+    async function getEligibilityWithProlog(student) {
+        const result = queryPrologEligibilitySync(student.roll);
+        const percent = result.percentage;
+        const eligible = result.eligible;
+        const message = eligible ? `✅ ELIGIBLE (Prolog): ${percent.toFixed(2)}%` : `❌ NOT ELIGIBLE (Prolog): ${percent.toFixed(2)}%`;
+        return { eligible, percentage: percent, message };
+    }
+    
+    // ---------- DATA MODELS ----------
+    let students = [];
+    let currentUser = null;
+    
+    function initData() {
+        const stored = localStorage.getItem("campusDataProlog");
+        if(stored) {
+            students = JSON.parse(stored);
+        } else {
+            students = [
+                { name: "sanvi", roll: "101", course: "CSM", year: "2", feesPaid: true, booksIssued: 0, attendance: {} },
+                { name: "dhruv", roll: "102", course: "CSM", year: "2", feesPaid: false, booksIssued: 0, attendance: {} }
+            ];
+            const subjects = ["Mathematics","Physics","Chemistry","DBMS","Java","Python","Data Structures","IAI"];
+            // sanvi has 100% attendance
+            subjects.forEach(sub => {
+                students[0].attendance[sub] = { attended: 40, total: 40 };
+                students[1].attendance[sub] = { attended: 20, total: 40 };  // 50% attendance
+            });
+            saveToLocal();
+        }
+        syncAll();
+    }
+    
+    function saveToLocal() { 
+        localStorage.setItem("campusDataProlog", JSON.stringify(students)); 
+    }
+    
+    function findStudentByRoll(roll) { return students.find(s => s.roll == roll); }
+    function findStudentByNameAndRoll(name, roll) { return students.find(s => s.name === name && s.roll === roll); }
+    
+    function showToast(msg, isErr=false) { let t=document.createElement("div"); t.className="confirm-toast"; t.innerText=msg; t.style.backgroundColor=isErr?"#b91c1c":"#10b981"; document.body.appendChild(t); setTimeout(()=>t.remove(),2200); }
+    
+    function deleteStudentByRoll(roll) {
+        const idx = students.findIndex(s=>s.roll==roll);
+        if(idx!==-1) { students.splice(idx,1); saveToLocal(); renderStudentSelects(); renderStudentListAdmin(); showToast(`🗑️ Student deleted`,false); }
+    }
+    
+    function renderStudentSelects() {
+        ["attStudentSelect","feeStudentSelect","libStudentSelect","hallTicketStudentSelect"].forEach(id => {
+            let sel = document.getElementById(id); if(sel) { sel.innerHTML="<option value=''>-- Select Student --</option>"; students.forEach(s=>{let o=document.createElement("option"); o.value=s.roll; o.textContent=`${s.name} (${s.roll})`; sel.appendChild(o);}); }
+        });
+    }
+    
+    async function renderStudentListAdmin() {
+        const container = document.getElementById("studentListTable");
+        if(!container) return;
+        if(students.length === 0) { 
+            container.innerHTML = "<p style='text-align:center; padding:2rem;'>No students registered. Add new students using the form.</p>"; 
+            return; 
+        }
+        
+        let html = `<table class="student-table">
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Roll</th>
+                                <th>Course</th>
+                                <th>Year</th>
+                                <th>Fees</th>
+                                <th>Books</th>
+                                <th>Prolog Eligibility</th>
+                                <th>🗑️</th>
+                            </tr>
+                        </thead>
+                        <tbody>`;
+        
+        for(let s of students) {
+            let eligibility = await getEligibilityWithProlog(s);
+            let badgeClass = eligibility.eligible ? "eligible-badge" : "not-eligible-badge";
+            let badgeText = eligibility.eligible ? "✅ Eligible" : "❌ Not Eligible";
+            let percentShow = eligibility.percentage.toFixed(1);
+            
+            html += `<tr>
+                        <td><strong>${escapeHtml(s.name)}</strong></td>
+                        <td>${escapeHtml(s.roll)}</td>
+                        <td>${escapeHtml(s.course)}</td>
+                        <td>Year ${s.year}</td>
+                        <td>${s.feesPaid ? "✅ Paid" : "❌ Due"}</td>
+                        <td>📘 ${s.booksIssued}</td>
+                        <td>
+                            <span class="${badgeClass}">${badgeText}</span>
+                            <span class="percent-text">(${percentShow}%)</span>
+                        </td>
+                        <td><button class="delete-btn" data-roll="${s.roll}" title="Delete Student">🗑️</button></td>
+                     </tr>`;
+        }
+        
+        html += `</tbody>
+                </table>`;
+        
+        container.innerHTML = html;
+        
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => { 
+                let r = btn.getAttribute('data-roll'); 
+                if(confirm(`⚠️ Are you sure you want to delete student with Roll No: ${r}? This action cannot be undone.`)) {
+                    deleteStudentByRoll(r); 
+                }
+            });
+        });
+    }
+    
+    function escapeHtml(str) { return String(str).replace(/[&<>]/g, function(m){if(m==='&') return '&amp;'; if(m==='<') return '&lt;'; if(m==='>') return '&gt;'; return m;}); }
+    
+    function markAttendance(roll, subject, status) {
+        let s = findStudentByRoll(roll);
+        if(!s) return false;
+        if(!s.attendance[subject]) s.attendance[subject] = { attended:0, total:0 };
+        let rec = s.attendance[subject];
+        if(status==="present") { 
+            rec.attended += 1; 
+            rec.total += 1; 
+        } else if(status==="absent") { 
+            rec.total += 1; 
+        }
+        saveToLocal(); 
+        return true;
+    }
+    
+    function setupAdminEvents() {
+        document.getElementById("addStudentBtn").onclick = () => {
+            let name = document.getElementById("newName").value.trim();
+            let roll = document.getElementById("newRoll").value.trim();
+            let course = document.getElementById("newCourse").value.trim() || "CSM";
+            let year = document.getElementById("newYear").value.trim() || "1";
+            if(!name || !roll) { alert("Name & Roll required"); return; }
+            if(findStudentByRoll(roll)) { alert("Roll number already exists!"); return; }
+            
+            // Initialize attendance for new student with 0 attended, 0 total (will be set when marking)
+            let attendance = {};
+            const subjects = ["Mathematics","Physics","Chemistry","DBMS","Java","Python","Data Structures","IAI"];
+            subjects.forEach(sub => {
+                attendance[sub] = { attended: 0, total: 0 };
+            });
+            
+            students.push({ name, roll, course, year, feesPaid: false, booksIssued: 0, attendance: attendance });
+            saveToLocal(); 
+            renderStudentSelects(); 
+            renderStudentListAdmin();
+            document.getElementById("newName").value = ""; 
+            document.getElementById("newRoll").value = "";
+            document.getElementById("newCourse").value = "";
+            document.getElementById("newYear").value = "";
+            showToast(`✅ Student ${name} added successfully!`);
+        };
+        
+        document.getElementById("markPresentBtn").onclick = () => { 
+            let r = document.getElementById("attStudentSelect").value; 
+            let sub = document.getElementById("subjectSelect").value; 
+            if(!r) { alert("Please select a student"); return; }
+            if(markAttendance(r, sub, "present")){ 
+                showToast(`✅ Present marked for ${sub}`); 
+                renderStudentListAdmin(); 
+            } 
+        };
+        
+        document.getElementById("markAbsentBtn").onclick = () => { 
+            let r = document.getElementById("attStudentSelect").value; 
+            let sub = document.getElementById("subjectSelect").value; 
+            if(!r) { alert("Please select a student"); return; }
+            markAttendance(r, sub, "absent"); 
+            showToast(`⚠️ Absent marked for ${sub}`); 
+            renderStudentListAdmin(); 
+        };
+        
+        document.getElementById("payFeeBtn").onclick = () => { 
+            let r = document.getElementById("feeStudentSelect").value; 
+            if(!r) { alert("Select a student"); return; }
+            let s = findStudentByRoll(r); 
+            if(s){ s.feesPaid = true; saveToLocal(); document.getElementById("feeStatusMsg").innerText = `${s.name} fees PAID ✅`; renderStudentListAdmin(); showToast(`💰 Fees paid for ${s.name}`);} 
+        };
+        
+        document.getElementById("resetFeeBtn").onclick = () => { 
+            let r = document.getElementById("feeStudentSelect").value; 
+            if(!r) { alert("Select a student"); return; }
+            let s = findStudentByRoll(r); 
+            if(s){ s.feesPaid = false; saveToLocal(); document.getElementById("feeStatusMsg").innerText = `${s.name} fees RESET ❌`; renderStudentListAdmin(); showToast(`🔄 Fees reset for ${s.name}`);} 
+        };
+        
+        document.getElementById("issueBookBtn").onclick = () => { 
+            let r = document.getElementById("libStudentSelect").value; 
+            if(!r) { alert("Select a student"); return; }
+            let s = findStudentByRoll(r); 
+            if(s){ s.booksIssued += 1; saveToLocal(); document.getElementById("libStatusMsg").innerHTML = `📖 Issued book to ${s.name}. Total: ${s.booksIssued}`; renderStudentListAdmin(); showToast(`📖 Issued book to ${s.name}`);} 
+        };
+        
+        document.getElementById("returnBookBtn").onclick = () => { 
+            let r = document.getElementById("libStudentSelect").value; 
+            if(!r) { alert("Select a student"); return; }
+            let s = findStudentByRoll(r); 
+            if(s && s.booksIssued > 0){ s.booksIssued -= 1; saveToLocal(); document.getElementById("libStatusMsg").innerHTML = `↩️ Returned book from ${s.name}. Remaining: ${s.booksIssued}`; renderStudentListAdmin(); showToast(`↩️ Book returned by ${s.name}`);} 
+            else if(s) alert("No books to return");
+        };
+        
+        document.getElementById("previewHallTicketBtn").onclick = async () => { 
+            let r = document.getElementById("hallTicketStudentSelect").value; 
+            if(!r) { alert("Select a student"); return; }
+            let s = findStudentByRoll(r); 
+            if(s) await generateHallTicketHtml(s, document.getElementById("hallTicketPreview")); 
+        };
+    }
+    
+    async function generateHallTicketHtml(student, containerElem) {
+        let eligibility = await getEligibilityWithProlog(student);
+        let examSubjects = ["Mathematics", "DBMS", "Java", "Data Structures"];
+        let eligHtml = `<div style="margin:8px 0; padding:8px; border-radius:12px; ${eligibility.eligible ? 'background:#d1fae5; color:#065f46;' : 'background:#fee2e2; color:#991b1b;'}">
+            <strong>🧠 Prolog Inference Engine:</strong> ${eligibility.message}<br>
+            <small>Rule: eligible_for_exam(Roll) :- overall_attendance_percentage(Roll, P), P >= 75.</small>
+        </div>`;
+        let content = `<strong>🎓 OFFICIAL HALL TICKET (Prolog Verified)</strong><br>
+                       📌 Name: ${student.name} | Roll: ${student.roll}<br>
+                       📖 Course: ${student.course} | Year: ${student.year}<br>
+                       📅 Exam Date: 15-20 May 2026 | 🕘 Time: 9:00 AM<br>
+                       📍 Venue: Main Auditorium<br>
+                       📚 Subjects: ${examSubjects.join(", ")}<br>
+                       ✅ Fee Status: ${student.feesPaid ? "Paid ✅" : "Pending ❌"}<br>
+                       ${eligHtml}
+                       ${eligibility.eligible ? "✔️ <strong>ELIGIBLE to write all exams</strong>" : "❌ <strong>NOT ELIGIBLE - Low attendance (below 75%)</strong>"}`;
+        containerElem.innerHTML = content;
+        if(eligibility.eligible) { containerElem.classList.add("eligible"); containerElem.classList.remove("not-eligible"); }
+        else { containerElem.classList.add("not-eligible"); containerElem.classList.remove("eligible"); }
+    }
+    
+    async function renderStudentDashboard(student) {
+        document.getElementById("studentNameDisplay").innerText = student.name;
+        document.getElementById("studentRollDisplay").innerText = student.roll;
+        let attHtml = "<table style='width:100%; border-collapse:collapse;'><tr style='background:#f1f5f9;'><th>Subject</th><th>Attended</th><th>Total</th><th>%</th></tr>";
+        let totalAtt = 0, totalTot = 0;
+        for(let [sub, data] of Object.entries(student.attendance)) {
+            let p = data.total ? (data.attended / data.total * 100).toFixed(1) : 0;
+            attHtml += `<tr><td>${sub}</td><td>${data.attended}</td><td>${data.total}</td><td>${p}%</td></tr>`;
+            totalAtt += data.attended; 
+            totalTot += data.total;
+        }
+        let overall = totalTot === 0 ? 100 : (totalAtt / totalTot * 100);
+        attHtml += `<tr style="background:#e2e8f0; font-weight:bold;"><td colspan="2">📊 OVERALL ATTENDANCE</td><td>${totalTot}</td><td><strong>${overall.toFixed(2)}%</strong></td></tr>`;
+        attHtml += "</table>";
+        document.getElementById("studentAttendanceTable").innerHTML = attHtml;
+        document.getElementById("studentFeeStatus").innerHTML = student.feesPaid ? "✅ Fees Paid (Semester cleared)" : "❌ Fees Due - Please pay";
+        document.getElementById("studentLibraryInfo").innerHTML = `📚 Books issued: ${student.booksIssued}`;
+        
+        let prologElig = await getEligibilityWithProlog(student);
+        let reminder = document.getElementById("eligibilityReminder");
+        if(!reminder) {
+            let d = document.createElement("div"); 
+            d.id = "eligibilityReminder"; 
+            d.style.marginTop = "1rem"; 
+            d.style.padding = "0.8rem"; 
+            d.style.borderRadius = "1rem";
+            d.style.fontWeight = "bold";
+            document.querySelector("#studentPanel .glass-card").appendChild(d);
+            reminder = document.getElementById("eligibilityReminder");
+        }
+        reminder.innerHTML = `🧠 <strong>Prolog Eligibility Result:</strong> ${prologElig.message}`;
+        reminder.style.background = prologElig.eligible ? "#d1fae5" : "#fee2e2";
+        reminder.style.color = prologElig.eligible ? "#065f46" : "#991b1b";
+    }
+    
+    function setupStudentEvents(student) {
+        document.getElementById("studentPayFeeBtn").onclick = () => { student.feesPaid = true; saveToLocal(); renderStudentDashboard(student); showToast("Fees paid successfully!"); };
+        document.getElementById("studentReturnBookBtn").onclick = () => { if(student.booksIssued > 0){ student.booksIssued--; saveToLocal(); renderStudentDashboard(student); showToast("Book returned successfully!"); } else alert("No books to return"); };
+        document.getElementById("studentHallTicketBtn").onclick = async () => { await generateHallTicketHtml(student, document.getElementById("studentHallTicketDiv")); };
+    }
+    
+    function showAdminPanel() {
+        document.getElementById("loginPanel").classList.remove("active-panel");
+        document.getElementById("adminPanel").classList.add("active-panel");
+        document.getElementById("studentPanel").classList.remove("active-panel");
+        document.getElementById("userRoleBadge").innerHTML = "👑 Admin Mode";
+        renderStudentSelects(); 
+        renderStudentListAdmin(); 
+        setupAdminEvents();
+        document.getElementById("feeStatusMsg").innerText = "Select a student"; 
+        document.getElementById("libStatusMsg").innerHTML = "📌 Select a student to manage books";
+        let rem = document.getElementById("eligibilityReminder"); 
+        if(rem) rem.remove();
+    }
+    
+    function showStudentPanel(student) {
+        document.getElementById("loginPanel").classList.remove("active-panel");
+        document.getElementById("adminPanel").classList.remove("active-panel");
+        document.getElementById("studentPanel").classList.add("active-panel");
+        document.getElementById("userRoleBadge").innerHTML = `👨‍🎓 ${student.name}`;
+        renderStudentDashboard(student); 
+        setupStudentEvents(student);
+    }
+    
+    function logout() { 
+        currentUser = null; 
+        document.getElementById("loginPanel").classList.add("active-panel"); 
+        document.getElementById("adminPanel").classList.remove("active-panel"); 
+        document.getElementById("studentPanel").classList.remove("active-panel"); 
+        document.getElementById("userRoleBadge").innerHTML = "🔐 Not logged in"; 
+    }
+    
+    document.getElementById("adminLoginBtn").onclick = () => { 
+        if(document.getElementById("adminUser").value === "admin" && document.getElementById("adminPass").value === "admin123") { 
+            currentUser = { role: "admin" }; 
+            showAdminPanel(); 
+        } else alert("Invalid admin credentials"); 
+    };
+    
+    document.getElementById("studentLoginBtn").onclick = () => { 
+        let name = document.getElementById("studentNameLogin").value.trim(); 
+        let roll = document.getElementById("studentRollLogin").value.trim(); 
+        let stud = findStudentByNameAndRoll(name, roll); 
+        if(stud) { 
+            currentUser = { role: "student", data: stud }; 
+            showStudentPanel(stud); 
+        } else alert("Student not found! Use sanvi/101 or dhruv/102"); 
+    };
+    
+    document.getElementById("globalLogoutBtn").onclick = logout;
+    document.getElementById("adminLoginTab").onclick = () => { document.getElementById("adminLoginForm").style.display = "block"; document.getElementById("studentLoginForm").style.display = "none"; };
+    document.getElementById("studentLoginTab").onclick = () => { document.getElementById("adminLoginForm").style.display = "none"; document.getElementById("studentLoginForm").style.display = "block"; };
+    
+    function syncAll() { 
+        renderStudentSelects(); 
+        if(currentUser?.role === "admin") renderStudentListAdmin(); 
+    }
+    
+    initData();
+</script>
+</body>
+</html>
